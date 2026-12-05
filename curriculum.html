@@ -1679,32 +1679,26 @@ if (window.__CUR.catalogOnly) { document.body.classList.add('catalog-only'); $('
 else setTab('ov');   // pages with tabs open on the first tab
 </script>
 <script>
-// Curriculum page loader: reads the signed-in session from the TaeSylla page around this frame, loads the
-// program's data from Supabase, shapes it the way the page script expects (window.__CUR), then starts it.
+// Curriculum page loader: uses the data layer of the TaeSylla page around this frame (window.parent.TS_DB:
+// the Google sign-in and the Paideia Gateway, with the tables it already holds), loads the program's data,
+// shapes it the way the page script expects (window.__CUR), then starts it.
 (async function () {
   const P = window.parent;
   const pe = expr => { try { return P.eval(expr); } catch (e) { return undefined; } };
   // ?view=catalog (the student app): the Course Catalog tab alone, read-only, with every program
   // that has a catalog in the picker — a student belongs to no program on this page.
   const CATALOG_ONLY = new URLSearchParams(location.search).get('view') === 'catalog';
-  const user = pe('supabaseUser'), URL_ = pe('SUPABASE_URL'), KEY = pe('SUPABASE_KEY');
-  const F = P.__curFetch || fetch.bind(window);   // __curFetch: local test harness only
+  const DB = P.TS_DB;
   const box = document.getElementById('cur-boot');
   const fail = m => { box.innerHTML = `<div class="card"><p class="sub">${m}</p></div>`; fitFrame(); };
-  if (!user || !user.access_token) return fail(`Please sign in to TaeSylla${CATALOG_ONLY ? '' : ' Pro'} first.`);
-  const H = {apikey: KEY, Authorization: `Bearer ${user.access_token}`, 'Content-Type': 'application/json'};
-  const get = async (t, q) => { const r = await F(`${URL_}/rest/v1/${t}?${q}`, {headers: H}); if (!r.ok) throw new Error(`${t}: HTTP ${r.status}`); return r.json(); };
-  const rpc = async (fn, body) => { const r = await F(`${URL_}/rest/v1/rpc/${fn}`, {method: 'POST', headers: H, body: JSON.stringify(body || {})}); if (!r.ok) throw new Error(`${fn}: HTTP ${r.status}`); return r.json(); };
-  // Writes (chair edits): renew the parent's token first, then send with the current one
-  const send = async (method, path, body, prefer) => {
-    try { if (P.sbFresh) await P.sbFresh(); } catch (e) {}
-    const u = pe('supabaseUser');
-    if (!u || !u.access_token) throw new Error('Signed out. Sign in again and retry.');
-    const h = {apikey: KEY, Authorization: `Bearer ${u.access_token}`, 'Content-Type': 'application/json'};
-    if (prefer) h.Prefer = prefer;
-    const r = await F(`${URL_}/rest/v1/${path}`, {method, headers: h, body: body == null ? undefined : JSON.stringify(body)});
-    if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} throw new Error(`${path.split('?')[0]}: ${m || 'HTTP ' + r.status}`); }
-    return r.status === 204 ? null : r.json().catch(() => null);
+  if (!DB || !DB.signedIn()) return fail(`Please sign in to TaeSylla${CATALOG_ONLY ? '' : ' Pro'} first.`);
+  const tag = (what, e) => { const x = new Error(`${what}: ${(e && e.message) || e}`); x.status = e && e.status; return x; };
+  const get = (t, q) => DB.get(t, q).catch(e => { throw tag(t, e); });
+  const rpc = (fn, body) => DB.rpc(fn, body || {}).catch(e => { throw tag(fn, e); });
+  // Writes (chair edits), PostgREST-shaped: 'table?filters', Prefer resolution=merge-duplicates / on_conflict= for an upsert
+  const send = (method, path, body, prefer) => {
+    if (!DB.signedIn()) return Promise.reject(new Error('Signed out. Sign in again and retry.'));
+    return DB.write(method, path, body, prefer).catch(e => { throw tag(path.split('?')[0], e); });
   };
   const write = (method, table, query, body, prefer) => send(method, `${table}${query ? '?' + query : ''}`, body, prefer || 'return=minimal');
   const rpcW = (fn, body) => send('POST', `rpc/${fn}`, body || {});
@@ -1815,13 +1809,13 @@ else setTab('ov');   // pages with tabs open on the first tab
     window.__CUR = {
       DATA, OV, PF, curTerm, code, progName: me.name, catalogOnly: CATALOG_ONLY,
       progNames: progs.map(p => p.name), progCodes: Object.fromEntries(progs.map(p => [p.name, p.code])),
-      me: pe('PROFESSOR && PROFESSOR.name') || pe('STUDENT && STUDENT.name') || nameOf(user.user && user.user.email),
+      me: pe('PROFESSOR && PROFESSOR.name') || pe('STUDENT && STUDENT.name') || nameOf(DB.email),
       role: me.is_chair ? 'chair' : 'faculty',           // Phase 3: the program's chair edits, everyone else reads
       // as stored (a separate copy: the page edits OV/PF in place), so a save sees what changed and keeps keys the page doesn't show
       ilos: ilos.map(x => ({code: x.ilo_code, title: x.title})),
       ploYear: plos.reduce((m, p) => Math.max(m, p.catalog_year_from || 0), 0) || new Date().getFullYear(),   // new PLOs join the current set
       docs: JSON.parse(JSON.stringify({overview: doc('overview').content || {}, domain_map: doc('domain_map').content || {}, pathway: pw, pathfinder: pfd})),
-      email: ((user.user && user.user.email) || '').toLowerCase(),
+      email: (DB.email || '').toLowerCase(),
       api: {write, rpc: rpcW},
       isChairOfProg: !!me.is_chair,
       hasData: catalog.length > 0 || docs.length > 0,

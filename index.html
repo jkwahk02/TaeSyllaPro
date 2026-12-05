@@ -292,27 +292,20 @@ button,input{font-family:inherit;}
 .cp-period-remove{border:none;background:none;color:var(--text3);cursor:pointer;font-size:17px;font-family:inherit;margin-left:auto;}
 .cp-period-remove:hover{color:var(--red);}
 
-/* LOGIN WALL */
-#login-wall,#pw-change-wall{position:fixed;inset:0;background:#f7f6f3;z-index:300;display:flex;align-items:center;justify-content:center;}
+/* SIGN-IN (Google, as in Ergon and Arete: the app's logo and name, then the white Google button) */
+#login-wall{position:fixed;inset:0;background:#f7f6f3;z-index:300;display:flex;align-items:center;justify-content:center;}
 .auth-card{background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.1);width:100%;max-width:480px;overflow:hidden;margin:0 16px;}
-.auth-hd{padding:40px 40px 28px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.07);}
+.auth-hd{padding:36px 40px 26px;border-bottom:1px solid rgba(0,0,0,0.07);}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px;font-family:'Marcellus','Times New Roman',serif;font-size:25px;font-weight:400;letter-spacing:.06em;color:#1a1916;}
 .auth-title{font-size:30px;font-weight:600;color:#1a1916;letter-spacing:-0.02em;}
 .auth-sub{font-size:19px;color:#6b6960;margin-top:6px;}
-.auth-body{padding:30px 40px;display:flex;flex-direction:column;gap:18px;}
-.fg{display:flex;flex-direction:column;gap:7px;}
-.fl{font-size:17px;font-weight:600;color:#6b6960;text-transform:uppercase;letter-spacing:.05em;}
-.fi{height:50px;border:1px solid rgba(0,0,0,0.14);border-radius:8px;padding:0 16px;font-size:21px;outline:none;transition:border-color .15s;}
-.fi:focus{border-color:#378ADD;}
-.auth-err{font-size:18px;color:#A32D2D;min-height:19px;text-align:center;}
-.auth-submit{height:50px;border-radius:8px;background:#2E7D5B;color:#fff;border:none;font-size:20px;font-weight:600;cursor:pointer;transition:background .15s;}
-.auth-submit:hover{background:#1F5B41;}
-.auth-submit:disabled{opacity:.6;cursor:default;}
+.auth-body{padding:28px 40px 32px;display:flex;flex-direction:column;gap:14px;}
+.auth-google{min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(0,0,0,0.18);border-radius:8px;background:#fff;color:#1a1916;font-size:19px;font-weight:500;font-family:inherit;cursor:pointer;transition:border-color .15s;}
+.auth-google:hover{border-color:#1a1916;}
+.auth-google:disabled{opacity:.6;cursor:default;}
+.auth-hint{margin:0;font-size:17px;color:#6b6960;}
+.auth-err{font-size:18px;color:#A32D2D;min-height:19px;}
 
-/* SETUP BANNER */
-#setup-banner{background:var(--amber-l);border-bottom:1px solid var(--amber-b);padding:12px 24px;font-size:17px;color:var(--amber-d);display:flex;align-items:center;gap:12px;}
-#setup-banner code{background:rgba(0,0,0,0.08);padding:2px 6px;border-radius:4px;}
-#setup-banner a{color:var(--amber-d);}
-#setup-banner button{margin-left:auto;border:none;background:none;cursor:pointer;font-size:20px;color:var(--amber-d);}
 
 /* TOAST */
 .toast{position:fixed;bottom:26px;right:26px;background:var(--text);color:#fff;font-size:18px;font-weight:500;padding:12px 20px;border-radius:var(--r);z-index:9999;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;}
@@ -698,60 +691,20 @@ button,input{font-family:inherit;}
 </head>
 <body>
 
-<!-- LOGIN WALL -->
+<!-- SIGN-IN: Google sign-in with a Taejae account (Firebase Auth, project telos-494207), as in Ergon and Arete -->
 <div id="login-wall">
   <div class="auth-card">
     <div class="auth-hd">
-      <div style="font-size:19px;font-weight:600;color:#2E7D5B;margin-bottom:7px;">TaeSylla Pro</div>
+      <div class="auth-brand"><svg width="34" height="34" viewBox="0 0 76 76" aria-hidden="true" style="flex:none;display:block"><rect width="76" height="76" rx="18" fill="#2E7D5B"/><polyline points="22,20 22,54 56,54" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><line x1="22" y1="20" x2="56" y2="54" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/><g fill="#fff"><circle cx="22" cy="20" r="3.4"/><circle cx="22" cy="37" r="3"/><circle cx="22" cy="54" r="4.4"/><circle cx="39" cy="54" r="3"/><circle cx="56" cy="54" r="3.4"/></g></svg>TaeSylla Pro</div>
       <div class="auth-title">Sign in</div>
-      <div class="auth-sub">Use your Taejae email to sign in</div>
+      <div class="auth-sub">Sign in with your Taejae Google account</div>
     </div>
     <div class="auth-body">
-      <div class="fg">
-        <label class="fl">Email</label>
-        <input id="wall-email" class="fi" type="email" placeholder="your@taejae.ac.kr"
-          onkeydown="if(event.key==='Enter')document.getElementById('wall-password').focus()">
-      </div>
-      <div class="fg">
-        <label class="fl">Password</label>
-        <input id="wall-password" class="fi" type="password" placeholder="••••••••"
-          onkeydown="if(event.key==='Enter')handleWallLogin()">
-      </div>
-      <div id="wall-error" class="auth-err"></div>
-      <button id="wall-submit" class="auth-submit" onclick="handleWallLogin()">Sign in</button>
+      <button type="button" id="wall-google" class="auth-google" onclick="handleGoogleSignIn()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>
+      <p class="auth-hint">Use your @taejae.ac.kr account.</p>
+      <div id="wall-error" class="auth-err" role="alert"></div>
     </div>
   </div>
-</div>
-
-<!-- PASSWORD CHANGE WALL (first login) -->
-<div id="pw-change-wall" style="display:none;">
-  <div class="auth-card">
-    <div class="auth-hd">
-      <div style="font-size:19px;font-weight:600;color:#2E7D5B;margin-bottom:7px;">TaeSylla Pro</div>
-      <div class="auth-title" id="pw-wall-title">Set your password</div>
-      <div class="auth-sub" id="pw-wall-desc">This is your first sign-in. Please set a new password to continue.</div>
-    </div>
-    <div class="auth-body">
-      <div class="fg">
-        <label class="fl">New password</label>
-        <input id="pw-new" class="fi" type="password" placeholder="At least 8 characters"
-          onkeydown="if(event.key==='Enter')document.getElementById('pw-confirm').focus()">
-      </div>
-      <div class="fg">
-        <label class="fl">Confirm password</label>
-        <input id="pw-confirm" class="fi" type="password" placeholder="Re-enter new password"
-          onkeydown="if(event.key==='Enter')handlePasswordChange()">
-      </div>
-      <div id="pw-error" class="auth-err"></div>
-      <button id="pw-submit" class="auth-submit" onclick="handlePasswordChange()">Set password &amp; continue</button>
-    </div>
-  </div>
-</div>
-
-<div id="setup-banner" style="display:none;">
-  <strong>Setup required:</strong>
-  Replace <code>YOUR_SUPABASE_URL</code> and <code>YOUR_SUPABASE_ANON_KEY</code> below with your project credentials, and run <code>supabase-courses-schema.sql</code> in the Supabase SQL editor (adds <code>status</code> to <code>course_offerings</code> and grants faculty read access to the <code>courses</code> catalog).
-  <button onclick="document.getElementById('setup-banner').style.display='none'">×</button>
 </div>
 
 <div class="topbar">
@@ -780,7 +733,6 @@ button,input{font-family:inherit;}
       </button>
       <div class="tb-dropdown" id="tb-dropdown">
         <div class="dd-info"><div id="dd-name">—</div><div id="dd-role"></div><div id="dd-email">—</div></div>
-        <button class="tb-dropdown-item" onclick="showChangePwModal();closeUserMenu()"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><rect x="2" y="9" width="12" height="5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Change password</button>
         <div class="tb-dropdown-div"></div>
         <button class="tb-dropdown-item danger" onclick="handleSignOut()"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Sign out</button>
       </div>
@@ -818,9 +770,496 @@ button,input{font-family:inherit;}
 </div>
 
 <script>
-// ── SUPABASE CONFIG ──
-const SUPABASE_URL  = 'https://ecktuualyuvctixlkjve.supabase.co';
-const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVja3R1dWFseXV2Y3RpeGxranZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxOTczOTgsImV4cCI6MjA5MDc3MzM5OH0.EauKNa2US2VQ4dTdCzx0DBZXlw4OR-CQnlMRuulYfB8';
+/* ── TaeSylla data layer: Google sign-in + the Paideia Gateway ─────────────────────────────────────
+   The same block sits in index.html (faculty) and student/index.html (students); keep the two identical.
+   curriculum.html (an iframe of either page) uses this page's window.TS_DB too.
+
+   Sign-in: Google (Firebase Auth, project telos-494207), @taejae.ac.kr accounts only. Firebase keeps the
+   sign-in in this browser (local persistence), so the other suite apps on paideia.web.app open signed in;
+   8 hours without use in any suite tab signs you out (last use under localStorage paideia_last_active),
+   and signing out in one tab signs out the others.
+   Data: every read and write goes to the Paideia Gateway (Apps Script), which checks the Google ID token
+   and each table's rules. No database key sits in this page.
+   Speed: a gateway round trip takes 2-4 s, so TS_DB fetches each table it needs once, whole (the rows the
+   gateway's rules let this person see), and answers every sbGet() here with a copy of the gateway's own
+   query engine. Reads that start together go as one 'batch' request (up to 30). A table is fetched again
+   after 5 minutes, and right after this page writes to it (views and cached function results too).
+   PostgREST features the gateway has not got are answered here: embedded selects (course_offerings →
+   courses(...)) and or=(…,…) filters. */
+window.TS_QUERY = (function () {
+// Copy of the Paideia Gateway's query engine (Telos/lib/telos-query.js, "export" removed), copied 2026-12-05.
+// When that file changes, copy it again into both pages.
+const MODIFIERS = new Set(['select', 'order', 'limit', 'offset', 'on_conflict']);
+
+/** Split a PostgREST list body `a,"b,c",d` respecting double quotes. */
+function splitList(body) {
+  const out = [];
+  let cur = '', quoted = false;
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === '"') { quoted = !quoted; continue; }
+    if (ch === ',' && !quoted) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur !== '' || body.endsWith(',')) out.push(cur);
+  return out.map(s => s.trim());
+}
+
+function decode(s) {
+  try { return decodeURIComponent(s.replace(/\+/g, '%20')); } catch { return s; }
+}
+
+/** Parse 'a=eq.1&order=x.desc' into { filters, select, order, limit, offset }. */
+function parseQuery(params = '') {
+  const q = { filters: [], select: null, order: [], limit: null, offset: 0, onConflict: null };
+  const raw = String(params).replace(/^\?/, '');
+  if (!raw) return q;
+  for (const part of raw.split('&')) {
+    if (!part) continue;
+    const eq = part.indexOf('=');
+    if (eq < 0) throw new Error(`telos-query: malformed parameter "${part}"`);
+    const key = decode(part.slice(0, eq));
+    const val = decode(part.slice(eq + 1));
+    if (key === 'or' || key === 'and') throw new Error('telos-query: or/and trees are not supported');
+    if (MODIFIERS.has(key)) {
+      if (key === 'select') {
+        if (val.includes('(')) throw new Error('telos-query: embedded selects are not supported');
+        q.select = val === '*' ? null : val.split(',').map(s => s.trim()).filter(Boolean);
+      } else if (key === 'order') {
+        q.order = val.split(',').filter(Boolean).map(term => {
+          const [col, ...mods] = term.split('.');
+          return {
+            col,
+            desc: mods.includes('desc'),
+            nullsFirst: mods.includes('nullsfirst') ? true : mods.includes('nullslast') ? false : null,
+          };
+        });
+      } else if (key === 'limit') q.limit = Number(val);
+      else if (key === 'offset') q.offset = Number(val);
+      else if (key === 'on_conflict') q.onConflict = val.split(',').map(s => s.trim());
+      continue;
+    }
+    let negate = false, rest = val;
+    if (rest.startsWith('not.')) { negate = true; rest = rest.slice(4); }
+    const dot = rest.indexOf('.');
+    if (dot < 0) throw new Error(`telos-query: no operator in "${part}"`);
+    const op = rest.slice(0, dot);
+    let arg = rest.slice(dot + 1);
+    let value;
+    switch (op) {
+      case 'eq': case 'neq': case 'gt': case 'gte': case 'lt': case 'lte':
+      case 'like': case 'ilike':
+        value = arg; break;
+      case 'is':
+        value = arg === 'null' ? null : arg === 'true' ? true : arg === 'false' ? false : arg; break;
+      case 'in':
+        if (!arg.startsWith('(') || !arg.endsWith(')')) throw new Error(`telos-query: bad in() list "${arg}"`);
+        value = splitList(arg.slice(1, -1)); break;
+      case 'cs': case 'cd': case 'ov':
+        if (arg.startsWith('[')) value = JSON.parse(arg).map(String);
+        else if (arg.startsWith('{') && arg.endsWith('}')) value = splitList(arg.slice(1, -1));
+        else throw new Error(`telos-query: bad array literal "${arg}"`);
+        break;
+      default:
+        throw new Error(`telos-query: operator "${op}" is not supported`);
+    }
+    q.filters.push({ col: key, op, value, negate });
+  }
+  return q;
+}
+
+/** Compare a stored value with a query string the way Postgres would for our column types. */
+function cmpScalar(stored, text) {
+  if (stored === null || stored === undefined) return null;
+  if (typeof stored === 'number') return stored - Number(text);
+  if (typeof stored === 'boolean') return (stored === (text === 'true')) ? 0 : 1;
+  const s = String(stored);
+  return s < text ? -1 : s > text ? 1 : 0;
+}
+
+function likeToRegex(pattern, insensitive) {
+  const esc = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/[*%]/g, '.*').replace(/_/g, '.');
+  return new RegExp(`^${esc}$`, insensitive ? 'is' : 's');
+}
+
+function asArray(v) {
+  if (Array.isArray(v)) return v.map(String);
+  if (v === null || v === undefined) return [];
+  return [String(v)];
+}
+
+function testFilter(row, f) {
+  const v = row[f.col];
+  let ok;
+  switch (f.op) {
+    case 'eq':  ok = cmpScalar(v, f.value) === 0; break;
+    case 'neq': ok = v !== null && v !== undefined && cmpScalar(v, f.value) !== 0; break;
+    case 'gt':  { const c = cmpScalar(v, f.value); ok = c !== null && c > 0; break; }
+    case 'gte': { const c = cmpScalar(v, f.value); ok = c !== null && c >= 0; break; }
+    case 'lt':  { const c = cmpScalar(v, f.value); ok = c !== null && c < 0; break; }
+    case 'lte': { const c = cmpScalar(v, f.value); ok = c !== null && c <= 0; break; }
+    case 'like':  ok = v != null && likeToRegex(f.value, false).test(String(v)); break;
+    case 'ilike': ok = v != null && likeToRegex(f.value, true).test(String(v)); break;
+    case 'is':  ok = f.value === null ? (v === null || v === undefined) : v === f.value; break;
+    case 'in':  ok = v !== null && v !== undefined && f.value.some(x => cmpScalar(v, x) === 0); break;
+    case 'cs':  { const have = asArray(v); ok = f.value.every(x => have.includes(x)); break; }
+    case 'cd':  { const have = asArray(v); ok = have.every(x => f.value.includes(x)); break; }
+    case 'ov':  { const have = asArray(v); ok = have.some(x => f.value.includes(x)); break; }
+    default: ok = false;
+  }
+  return f.negate ? !ok : ok;
+}
+
+/** Rows matching every filter. */
+function filterRows(rows, filters) {
+  if (!filters.length) return rows.slice();
+  return rows.filter(r => filters.every(f => testFilter(r, f)));
+}
+
+function orderRows(rows, order) {
+  if (!order.length) return rows;
+  return rows.slice().sort((a, b) => {
+    for (const o of order) {
+      const x = a[o.col], y = b[o.col];
+      const xn = x === null || x === undefined, yn = y === null || y === undefined;
+      if (xn || yn) {
+        if (xn && yn) continue;
+        // Postgres default: NULLS LAST for ASC, NULLS FIRST for DESC.
+        const nullsFirst = o.nullsFirst ?? o.desc;
+        return (xn ? -1 : 1) * (nullsFirst ? 1 : -1);
+      }
+      let c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0;
+      if (c !== 0) return o.desc ? -c : c;
+    }
+    return 0;
+  });
+}
+
+function project(rows, select) {
+  if (!select) return rows.map(r => ({ ...r }));
+  return rows.map(r => {
+    const o = {};
+    for (const c of select) o[c] = r[c] === undefined ? null : r[c];
+    return o;
+  });
+}
+
+/** Full read: filter → order → offset/limit → select. Returns new objects. */
+function runQuery(rows, params) {
+  const q = typeof params === 'string' ? parseQuery(params) : params;
+  let out = orderRows(filterRows(rows, q.filters), q.order);
+  if (q.offset) out = out.slice(q.offset);
+  if (q.limit !== null && !Number.isNaN(q.limit)) out = out.slice(0, q.limit);
+  return project(out, q.select);
+}
+
+/** Equality key used by PATCH/DELETE (col=eq.val) — compares as text, like the URL did. */
+function matches(row, col, val) {
+  const v = row[col];
+  return v !== null && v !== undefined && String(v) === String(val);
+}
+return { parseQuery: parseQuery, filterRows: filterRows, runQuery: runQuery, matches: matches };
+})();
+
+window.TS_DB = (function () {
+  'use strict';
+  var Q = window.TS_QUERY;
+  var FIREBASE_CONFIG = { apiKey: 'AIzaSyASF5XZK-0s6Qg0nJQPrfJgDBrJhN0gDh0', authDomain: 'telos-494207.firebaseapp.com', projectId: 'telos-494207', appId: '1:290444850759:web:912b6f2d51bafd5cd6e362', messagingSenderId: '290444850759' };
+  var ALLOWED_DOMAIN = 'taejae.ac.kr';
+  // Paideia Gateway (C:\paideia\gateway): one Apps Script for the suite's data
+  var GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbx63GSj_76dQUEvw1b9iW1lOpw2vW4X1yZvm_aGnxrz2bUSYC2C8lp1W3K19PT7b6u1/exec';
+  var FB_VER = '10.14.1', auth = null, fb = null, fbUser = null, fbReady = null;
+  var db = { me: null, email: '', PREFETCH: [], onSignedOut: null };
+
+  // signed out by the gateway (401), by 8 hours without use, or in another suite tab
+  function lost() {
+    var was = !!fbUser;
+    fbUser = null; db.me = null; db.email = ''; held = {}; rpcHeld = {};
+    if (fb && auth) fb.signOut(auth).catch(function () {});
+    if (was && typeof db.onSignedOut === 'function') db.onSignedOut();
+  }
+
+  // Reads are tried twice (Apps Script now and then drops an answer under load); writes once,
+  // so a lost answer never saves the same thing twice.
+  var READ_OPS = ['me', 'get', 'batch'];
+  function gw(op, body) {
+    var send = function (idToken, tries) {
+      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken;
+      return db._fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
+        .then(function (r) { if (!r.ok) throw new Error('The TaeSylla server did not answer. Check your connection and try again.'); return r.json(); })
+        .catch(function (ex) {
+          if (tries > 1) return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return send(idToken, tries - 1); });
+          throw new Error(/did not answer/.test(ex && ex.message) ? ex.message : 'The TaeSylla server could not be reached. Please try again in a moment.');
+        })
+        .then(function (res) {
+          if (res.ok) return res.data;
+          var e = new Error(res.message || 'Request failed'); e.status = res.status;
+          if (res.status === 401 && fbUser) lost();
+          throw e;
+        });
+    };
+    var tries = READ_OPS.indexOf(op) >= 0 ? 2 : 1;
+    return db._token().then(function (t) { return send(t, tries); });
+  }
+
+  // Reads that start together go to the gateway as one 'batch' (up to 30 per round trip).
+  var queue = [], timer = null;
+  function flush() {
+    timer = null;
+    while (queue.length) {
+      var part = queue.splice(0, 30);
+      (function (part) {
+        if (part.length === 1) { var p = part[0]; gw(p.req.op, p.req).then(p.ok, p.fail); return; }
+        gw('batch', { reqs: part.map(function (p) { return p.req; }) }).then(function (res) {
+          res.forEach(function (r, i) {
+            if (r.ok) part[i].ok(r.data);
+            else { var e = new Error(r.message || 'Request failed'); e.status = r.status; if (r.status === 401 && fbUser) lost(); part[i].fail(e); }
+          });
+        }, function (e) { part.forEach(function (p) { p.fail(e); }); });
+      })(part);
+    }
+  }
+  function read(req) {
+    return new Promise(function (ok, fail) {
+      queue.push({ req: req, ok: ok, fail: fail });
+      if (queue.length >= 30) { clearTimeout(timer); flush(); } else if (!timer) timer = setTimeout(flush, 15);
+    });
+  }
+
+  // ── Whole tables (and views), fetched once and queried here ──
+  var TTL = 5 * 60 * 1000, held = {}, rpcHeld = {};
+  var VIEWS = ['v_catalog_offerings', 'course_lineages'];   // read-only, computed by the gateway from tables: dropped after any write
+  function whole(name) {
+    var h = held[name];
+    if (h && Date.now() - h.at < TTL) return h.rows;
+    h = held[name] = { at: Date.now(), rows: read({ op: 'get', table: name, params: '' }) };
+    h.rows.catch(function () { if (held[name] === h) delete held[name]; });   // a failed read is tried again next time
+    return h.rows;
+  }
+  // tables a write changes besides its own (the Postgres triggers the gateway keeps, 34_taesylla.js): the CLOs
+  // are copied into course_offerings.learning_objectives, and deleting a parent row deletes its child rows
+  var ALSO = {
+    outcome_clos: ['course_offerings', 'outcome_clo_plo_map', 'outcome_criterion_clo_map'],
+    outcome_plos: ['outcome_curriculum_map', 'outcome_plo_ilo_map'],
+    outcome_rubrics: ['outcome_rubric_criteria', 'outcome_rubric_groups'],
+    outcome_rubric_groups: ['outcome_rubric_criteria'],
+    outcome_rubric_criteria: ['outcome_criterion_clo_map']
+  };
+  // after a write: the table itself (and what it changes), every view, and every cached function result
+  function forget(name) {
+    delete held[name];
+    (ALSO[name] || []).forEach(forget);
+    VIEWS.forEach(function (v) { delete held[v]; });
+    rpcHeld = {};
+  }
+  var clone = function (x) { return x == null ? x : JSON.parse(JSON.stringify(x)); };
+  function decode(s) { try { return decodeURIComponent(String(s).replace(/\+/g, '%20')); } catch (e) { return s; } }
+  function splitTop(s) {   // "a,b(c,d),e" → ["a", "b(c,d)", "e"]
+    var out = [], cur = '', depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === '(') depth++; else if (ch === ')') depth--;
+      if (ch === ',' && !depth) { out.push(cur); cur = ''; } else cur += ch;
+    }
+    if (cur) out.push(cur);
+    return out.map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  // The gateway's engine plus or=(a.op.v,b.op.v) (a row passes when any one of the terms holds)
+  function query(rows, params) {
+    var rest = [], ors = [];
+    String(params || '').replace(/^\?/, '').split('&').forEach(function (p) {
+      if (!p) return;
+      if (p.slice(0, 3) !== 'or=') { rest.push(p); return; }
+      var body = decode(p.slice(3)).trim();
+      if (body[0] === '(' && body[body.length - 1] === ')') body = body.slice(1, -1);
+      ors.push(splitTop(body).map(function (t) {
+        var i = t.indexOf('.');
+        if (i < 0) throw new Error('TaeSylla: bad or= term "' + t + '"');
+        return Q.parseQuery(encodeURIComponent(t.slice(0, i)) + '=' + encodeURIComponent(t.slice(i + 1))).filters[0];
+      }));
+    });
+    ors.forEach(function (terms) { rows = rows.filter(function (r) { return terms.some(function (f) { return Q.filterRows([r], [f]).length > 0; }); }); });
+    return Q.runQuery(rows, rest.join('&'));
+  }
+  // the embedded selects the pages use: parent table > child → how the rows join
+  var REL = {
+    'course_offerings>courses': { local: 'course_base_id', remote: 'course_id', one: true }
+  };
+  var quoteList = function (vals) { return 'in.(' + vals.map(function (v) { return '"' + String(v).replace(/"/g, '') + '"'; }).join(',') + ')'; };
+  function get(table, params) {
+    params = String(params || '').replace(/^\?/, '');
+    var parts = params.split('&').filter(Boolean), sel = null, base = [], childFilters = {};
+    parts.forEach(function (p) {
+      var eq = p.indexOf('='), key = decode(p.slice(0, eq));
+      if (key === 'select') { sel = decode(p.slice(eq + 1)); return; }
+      var dot = key.indexOf('.');
+      if (dot > 0 && REL[table + '>' + key.slice(0, dot)]) { (childFilters[key.slice(0, dot)] = childFilters[key.slice(0, dot)] || []).push(key.slice(dot + 1) + p.slice(eq)); return; }
+      base.push(p);
+    });
+    if (sel === null || sel.indexOf('(') < 0) return whole(table).then(function (rows) { return clone(query(rows, params)); });
+    var cols = [], embeds = [];
+    splitTop(sel).forEach(function (tok) {
+      var m = tok.match(/^([a-z_0-9]+)(!inner)?\((.*)\)$/);
+      if (!m) { cols.push(tok); return; }
+      var rel = REL[table + '>' + m[1]];
+      if (!rel) throw new Error('TaeSylla: no join from ' + table + ' to ' + m[1]);
+      embeds.push({ name: m[1], inner: !!m[2], cols: m[3], rel: rel });
+      if (cols.indexOf(rel.local) < 0 && cols.indexOf('*') < 0) cols.push(rel.local);
+    });
+    return get(table, base.concat('select=' + cols.join(',')).join('&')).then(function (rows) {
+      return Promise.all(embeds.map(function (e) {
+        var keys = Array.from(new Set(rows.map(function (r) { return r[e.rel.local]; }).filter(function (v) { return v != null; })));
+        if (!keys.length) return [];
+        var ccols = e.cols.trim() === '*' ? '*' : splitTop(e.cols).concat(splitTop(e.cols).indexOf(e.rel.remote) < 0 ? [e.rel.remote] : []).join(',');
+        return get(e.name, [e.rel.remote + '=' + quoteList(keys), 'select=' + ccols].concat(childFilters[e.name] || []).join('&'));
+      })).then(function (kids) {
+        embeds.forEach(function (e, i) {
+          var by = {};
+          kids[i].forEach(function (k) { (by[String(k[e.rel.remote])] = by[String(k[e.rel.remote])] || []).push(k); });
+          rows.forEach(function (r) { var hit = by[String(r[e.rel.local])] || []; r[e.name] = e.rel.one ? (hit[0] || null) : hit; });
+          if (e.inner) rows = rows.filter(function (r) { return e.rel.one ? r[e.name] : r[e.name].length; });
+        });
+        return rows;
+      });
+    });
+  }
+
+  // ── Writes, PostgREST-shaped: write(method, 'table?filters', body, prefer) ──
+  // POST → insert, or upsert with on_conflict= / Prefer resolution=merge-duplicates; PATCH → patch; DELETE → delete;
+  // 'rpc/fn' → the gateway function. Prefer return=minimal answers null, as PostgREST did.
+  function write(method, path, body, prefer) {
+    method = String(method || '').toUpperCase(); prefer = prefer || '';
+    var q = path.indexOf('?'), table = q < 0 ? path : path.slice(0, q), params = q < 0 ? '' : path.slice(q + 1);
+    if (table.indexOf('rpc/') === 0) return rpc(table.slice(4), body);
+    var minimal = /return=minimal/.test(prefer), p;
+    if (method === 'POST') {
+      var oc = null, rows = Array.isArray(body) ? body : [body];
+      params.split('&').forEach(function (x) { if (x.indexOf('on_conflict=') === 0) oc = decode(x.slice(12)); });
+      if (!rows.length) return Promise.resolve(minimal ? null : []);
+      p = oc || /merge-duplicates/.test(prefer) ? gw('upsert', { table: table, rows: rows, onConflict: oc || undefined }) : gw('insert', { table: table, rows: rows });
+    } else if (method === 'PATCH') p = gw('patch', { table: table, params: params, patch: body || {} });
+    else if (method === 'DELETE') p = gw('delete', { table: table, params: params }).then(function () { return minimal ? null : []; });
+    else return Promise.reject(new Error('TaeSylla: no ' + method + ' for ' + path));
+    return p.then(function (r) { forget(table); return minimal ? null : r; }, function (e) { forget(table); throw e; });
+  }
+
+  // ── Gateway functions ──
+  // Reads that are cached like tables (and may go in a batch); every other function is a write: it goes
+  // alone, then the outcome tables it may have changed are fetched again.
+  var CACHED_RPC = ['outcome_my_programs'];
+  function rpc(fn, args) {
+    args = args || {};
+    var req = { op: 'rpc', fn: fn, args: args };
+    if (CACHED_RPC.indexOf(fn) >= 0) {
+      var k = fn + ' ' + JSON.stringify(args), h = rpcHeld[k];
+      if (!(h && Date.now() - h.at < TTL)) {
+        h = rpcHeld[k] = { at: Date.now(), p: read(req) };
+        h.p.catch(function () { if (rpcHeld[k] === h) delete rpcHeld[k]; });
+      }
+      return h.p.then(clone);
+    }
+    var after = function () { Object.keys(held).forEach(function (t) { if (/^outcome_/.test(t)) delete held[t]; }); forget(''); };
+    return gw('rpc', req).then(function (r) { after(); return r; }, function (e) { after(); throw e; });
+  }
+
+  // ── 8 hours without use signs you out, in every tab of the suite (same key as Ergon and Arete) ──
+  var IDLE_MS = 8 * 3600 * 1000, LAST_KEY = 'paideia_last_active', lastTouch = 0;
+  function lastActive() { try { return Number(localStorage.getItem(LAST_KEY)) || 0; } catch (e) { return 0; } }
+  function touch(force) { var t = Date.now(); if (!force && t - lastTouch < 60000) return; lastTouch = t; try { localStorage.setItem(LAST_KEY, String(t)); } catch (e) {} }
+  function idleTooLong() { var a = lastActive(); return !!a && Date.now() - a > IDLE_MS; }
+  if (typeof window.addEventListener === 'function') {
+    ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) { window.addEventListener(ev, function () { if (fbUser) touch(); }, { passive: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && fbUser && idleTooLong()) lost(); });
+    setInterval(function () { if (fbUser && idleTooLong()) lost(); }, 60000);
+  }
+
+  // Firebase, loaded once; resolves with the kept sign-in (or null)
+  function loadFirebase() {
+    if (fbReady) return fbReady;
+    fbReady = Promise.all([import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app.js'), import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth.js')])
+      .then(function (m) { fb = m[1]; auth = fb.initializeAuth(m[0].initializeApp(FIREBASE_CONFIG), { persistence: fb.browserLocalPersistence, popupRedirectResolver: fb.browserPopupRedirectResolver }); })
+  /* localStorage only: getAuth() + setPersistence() moved the kept sign-in to IndexedDB and back on each page load, which signed the other open suite tabs out */
+      .then(function () {
+        return new Promise(function (res) {
+          var first = true;
+          fb.onAuthStateChanged(auth, function (u) {
+            if (first) { first = false; res(u); return; }
+            // later changes come from other suite tabs: signed out there → signed out here
+            if (!u && fbUser) lost();
+          });
+        });
+      });
+    fbReady.catch(function () { fbReady = null; });
+    return fbReady;
+  }
+
+  // Signed in: who you are (gateway 'me') and the tables the page starts with, in one round trip
+  function enter(user) {
+    fbUser = user; held = {}; rpcHeld = {};
+    var me = read({ op: 'me' });
+    (db.PREFETCH || []).forEach(function (t) { whole(t).catch(function () {}); });
+    return me.then(function (m) {
+      db.me = m || {};
+      db.email = String(db.me.email || user.email || '').toLowerCase();
+      return db.me;
+    }, function (e) { fbUser = null; throw e; });
+  }
+
+  Object.assign(db, {
+    // the Firebase sign-in kept in this browser (localStorage), read without loading Firebase: lets a page
+    // keep the sign-in card out of sight while the sign-in is restored
+    maybeSignedIn: function () {
+      try { for (var i = 0; i < localStorage.length; i++) if (String(localStorage.key(i)).indexOf('firebase:authUser:') === 0) return true; } catch (e) {}
+      return false;
+    },
+    signedIn: function () { return !!(fbUser && db.me); },
+    displayName: function () { return (fbUser && fbUser.displayName) || ''; },
+    // → gateway 'me', or null when nobody is signed in in this browser
+    restore: function () {
+      return loadFirebase().then(function (u) {
+        if (!u) return null;
+        if (idleTooLong()) return fb.signOut(auth).then(function () { return null; });
+        touch(true);
+        return enter(u);
+      });
+    },
+    // the Google account picker; → gateway 'me'. Closing the picker rejects with an empty message.
+    signIn: function () {
+      return loadFirebase().then(function () {
+        var p = new fb.GoogleAuthProvider(); p.setCustomParameters({ hd: ALLOWED_DOMAIN, prompt: 'select_account' });
+        return fb.signInWithPopup(auth, p);
+      }).then(function (r) {
+        var email = String(r.user.email || '').toLowerCase();
+        if (email.slice(-(ALLOWED_DOMAIN.length + 1)) !== '@' + ALLOWED_DOMAIN) {
+          return fb.signOut(auth).then(function () { throw new Error('Please sign in with your @' + ALLOWED_DOMAIN + ' account (you used ' + email + ').'); });
+        }
+        touch(true);
+        return enter(r.user).catch(function (ex) { return fb.signOut(auth).then(function () { throw ex; }); });
+      }, function (ex) {
+        if (ex && (ex.code === 'auth/popup-closed-by-user' || ex.code === 'auth/cancelled-popup-request')) throw new Error('');
+        if (ex && ex.code === 'auth/popup-blocked') throw new Error('The browser blocked the Google sign-in window. Allow pop-ups for this site and try again.');
+        throw new Error((ex && ex.message) || 'Sign-in failed');
+      });
+    },
+    signOut: function () {
+      fbUser = null; db.me = null; db.email = ''; held = {}; rpcHeld = {};
+      return fb && auth ? fb.signOut(auth).catch(function () {}) : Promise.resolve();
+    },
+    get: get,
+    write: write,
+    rpc: rpc,
+    // fetch these tables now, in one batch, so later pages open without waiting (errors are left for the page)
+    warm: function (tables) { (tables || []).forEach(function (t) { whole(t).catch(function () {}); }); },
+    forget: forget,
+    // stand-ins a local test harness may replace
+    _fetch: function (u, o) { return fetch(u, o); },
+    _token: function () { return fbUser ? fbUser.getIdToken() : Promise.resolve(null); },
+    _enter: enter, _query: query
+  });
+  return db;
+})();
+</script>
+<script>
 
 // `courses` is the existing catalog table (code, title, credits, classification, ...).
 // `course_offerings` is the per-semester-taught table. See supabase-courses-schema.sql.
@@ -839,7 +1278,6 @@ function abbrevSemester(semester) {
 }
 
 // ── STATE ──
-let supabaseUser = null;
 let PROFESSOR = { name: '', email: '', school: '', isChair: false, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
 let courses = [];
 let dataLoaded = false;
@@ -847,12 +1285,11 @@ let dataLoaded = false;
 // ── Google Calendar integration (same pattern as Telos: GSI token client,
 // a dedicated auto-created calendar, and a per-item export instead of a
 // downloaded .ics file) ──
-// Reuses Telos's registered OAuth Client ID. TaeSylla Pro is hosted at
-// https://jkwahk02.github.io/TaeSyllaPro/ — a different origin than Telos —
-// so https://jkwahk02.github.io must be added under "Authorized JavaScript
-// origins" for this Client ID in Google Cloud Console (APIs & Services →
-// Credentials → this OAuth 2.0 Client ID) before Connect will work here.
-// Otherwise swap in a Client ID of your own with that origin authorized.
+// Reuses Telos's registered OAuth Client ID. TaeSylla is served at
+// https://paideia.web.app/taesylla/, so https://paideia.web.app must be listed under
+// "Authorized JavaScript origins" for this Client ID in Google Cloud Console
+// (APIs & Services → Credentials → this OAuth 2.0 Client ID) before Connect
+// (Calendar) and Make Syllabus Document (Drive/Docs) work here.
 const GCAL_CLIENT_ID = '290444850759-26d8ch9qjk7hvsudgavlqi8tdngsgism.apps.googleusercontent.com';
 const GCAL_SCOPE = 'https://www.googleapis.com/auth/calendar';
 const GCAL_CALENDAR_NAME = 'TaeSylla Pro — Class Schedule';
@@ -890,7 +1327,6 @@ const _storedGcalCalId = localStorage.getItem('taesylla_gcal_calendar_id');
 let gcalCalendarId = (_storedGcalCalId && _storedGcalCalId !== 'undefined') ? _storedGcalCalId : null;
 let viewMode = { thisSemester: 'grid', upcoming: 'list', history: 'list' };
 let historyExpanded = false;
-let loginAttempts = 0, loginLocked = false;
 
 const DAY_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const COURSE_COLORS = [
@@ -1712,12 +2148,10 @@ async function saveDetailTabInner(c, tabKey, rows) {
   const origById = {};
   const origRows = (courseDetailCache[c.id] && Array.isArray(courseDetailCache[c.id][tabKey])) ? courseDetailCache[c.id][tabKey] : [];
   origRows.forEach(o => { if (hasId(o)) origById[String(o.id)] = o; });
-  for (const r of existing) {
-    const newOut = buildOut(r);
-    const o = origById[String(r.id)];
-    if (o && JSON.stringify(newOut) === JSON.stringify(buildOut(o))) continue;   // unchanged → skip
-    await sbPatch(spec.table, `id=eq.${encodeURIComponent(r.id)}`, newOut);
-  }
+  //    (four at a time: each is a round trip to the gateway, so one after another would take minutes)
+  const changed = existing.filter(r => { const o = origById[String(r.id)]; return !(o && JSON.stringify(buildOut(r)) === JSON.stringify(buildOut(o))); });
+  for (let i = 0; i < changed.length; i += 4)
+    await Promise.all(changed.slice(i, i + 4).map(r => sbPatch(spec.table, `id=eq.${encodeURIComponent(r.id)}`, buildOut(r))));
   // 3) insert genuinely new rows (these get fresh ids, appended)
   if (news.length) await sbInsert(spec.table, news.map(buildOut));
 
@@ -2234,7 +2668,6 @@ function handleGridPaste(e, ri, ci) {
   renderGridEditor();
 }
 
-// ── SUPABASE HELPERS ──
 // ── LEARNING OUTCOMES TAB (outcome_* tables, see Assessment Toolkit/db/outcome_schema_v1.sql) ──
 // CLOs are rows in outcome_clos; course_offerings.learning_objectives is regenerated
 // from them by a DB trigger (and protected from other writes once rows exist).
@@ -3119,145 +3552,55 @@ async function gridReadFile(tabKey, file) {
   showToast(`Imported ${out.length} rows. Check them, then Save.`);
 }
 
-function sbHeaders(extra = {}) {
-  if (!supabaseUser?.access_token) throw new Error('Not authenticated');
-  return {
-    apikey: SUPABASE_KEY,
-    Authorization: `Bearer ${supabaseUser.access_token}`,
-    'Content-Type': 'application/json',
-    Prefer: 'return=representation',
-    ...extra,
-  };
-}
-async function sbGet(table, params = '') {
-  await sbFresh();
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, { headers: sbHeaders() });
-  if (r.status === 401) { showToast('Session expired. Please sign in again.'); handleSignOut(); throw new Error('Session expired'); }
-  if (!r.ok) {
-    const body = await r.json().catch(() => ({}));
-    throw new Error(body.message || body.hint || `HTTP ${r.status}`);
-  }
-  return r.json();
-}
-async function sbWrite(method, table, params, body) {
-  await sbFresh();
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}${params ? '?' + params : ''}`, {
-    method, headers: sbHeaders(), body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  if (r.status === 401) { showToast('Session expired. Please sign in again.'); handleSignOut(); throw new Error('Session expired'); }
-  if (!r.ok) {
-    const errBody = await r.json().catch(() => ({}));
-    throw new Error(errBody.message || errBody.hint || `HTTP ${r.status}`);
-  }
-  const text = await r.text();
-  return text ? JSON.parse(text) : null;
-}
+// ── DATA: the Paideia Gateway, through TS_DB (the data layer above) ──
+// The sb* names and arguments are the ones the page used with Supabase (PostgREST query strings);
+// reads are answered from whole tables TS_DB holds, writes go to the gateway.
+function sbGet(table, params = '') { return TS_DB.get(table, params); }
+function sbWrite(method, table, params, body) { return TS_DB.write(method, table + (params ? '?' + params : ''), body); }
 function sbPatch(table, params, body) { return sbWrite('PATCH', table, params, body); }
 function sbInsert(table, body) { return sbWrite('POST', table, '', body); }
 function sbDelete(table, params) { return sbWrite('DELETE', table, params); }
 
-// ── AUTH ──
-// ── SESSION (same as Telos) ──
-// sessionStorage, not localStorage: a refresh keeps you signed in, closing the tab does not.
-const SESSION_KEY = 'taesylla_session';
-// Paideia: the suite apps share this origin, so each also keeps the session under one shared key.
-// Signing in once (on the Paideia page or in any app) carries over to the others in the same tab,
-// and signing out of one signs out of all of them.
-const SUITE_KEY = 'paideia_session';
-const SUITE_KEYS = ['paideia_session', 'telos_faculty_session', 'telos_student_session', 'taesylla_session', 'ergon_session', 'paideia_gcal'];
-let freshSignIn = false;   // true only right after the password sign-in (then the app opens on Home)
-// Tabs opened from Paideia start with a copy of one session. Supabase rotates the refresh token on every renewal,
-// so a tab hands each renewed session to the other suite tabs (same origin), and takes a newer one for the same
-// person from them. Without this, the next tab to renew would be refused and the session revoked.
-var SUITE_CH = 'BroadcastChannel' in window ? new BroadcastChannel('paideia_suite') : null;
-function saveAuthSession(quiet) {
-  try { const v = JSON.stringify(supabaseUser); sessionStorage.setItem(SESSION_KEY, v); sessionStorage.setItem(SUITE_KEY, v); } catch (e) {}
-  if (!quiet && SUITE_CH && supabaseUser) SUITE_CH.postMessage({ session: supabaseUser });
-}
-if (SUITE_CH) SUITE_CH.onmessage = e => {
-  const s = e.data && e.data.session, me = supabaseUser && supabaseUser.user && supabaseUser.user.email;
-  if (!s || !s.access_token || !me || !s.user || s.user.email !== me || (s.expires_at || 0) <= (supabaseUser.expires_at || 0)) return;
-  supabaseUser = s; saveAuthSession(true);
-};
-function clearSession() { try { SUITE_KEYS.forEach(k => sessionStorage.removeItem(k)); } catch (e) {} }
-// The newer of this app's own session and the shared one: a token renewed in another app wins.
-function newestSession() {
-  return [SESSION_KEY, SUITE_KEY].map(k => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } })
-    .filter(x => x && x.access_token).sort((a, b) => (b.expires_at || 0) - (a.expires_at || 0))[0] || null;
-}
-// Access tokens last about an hour: renew with the refresh token when one is nearly out.
-// Several requests at once share one renewal (Supabase rotates the refresh token).
-let sbRefreshing = null;
-async function sbFresh() {
-  const u = supabaseUser;
-  if (!u?.access_token) return false;
-  if (u.expires_at && u.expires_at * 1000 - Date.now() > 60000) return true;
-  if (!u.refresh_token) return false;
-  if (!sbRefreshing) sbRefreshing = (async () => {
-    try {
-      const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-        method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: u.refresh_token }) });
-      if (!r.ok) throw new Error('refresh failed');
-      supabaseUser = await r.json(); saveAuthSession(); return true;
-    } catch (e) { console.warn('token refresh failed:', e.message); return false; }
-    finally { sbRefreshing = null; }
-  })();
-  return sbRefreshing;
-}
-async function restoreSession() {
-  const saved = newestSession();
-  if (!saved?.access_token) return false;
-  supabaseUser = saved; saveAuthSession();
-  if (!(await sbFresh())) { supabaseUser = null; clearSession(); return false; }
-  return true;
-}
+// ── SIGN-IN: Google (Firebase Auth) + the Paideia Gateway, as in Ergon and Arete ──
+// One sign-in covers every suite app on paideia.web.app; who you are comes from the gateway ('me')
+// and your faculty_profiles row.
+let freshSignIn = false;   // true only right after the Google sign-in (then the app opens on Home)
+// Fetched with 'me' in the first round trip: what Home needs
+TS_DB.PREFETCH = ['faculty_profiles', 'course_offerings', 'courses', 'course_schedule_periods', 'academic_terms', 'academic_events'];
+// Fetched in one batch once Home is drawn, so a course page, Course Finder and Curriculum open without waiting
+const TS_WARM = ['course_assessments', 'course_communications', 'course_schedule', 'course_readings', 'course_learning_activities',
+  'outcome_plos', 'outcome_clos', 'outcome_curriculum_map', 'outcome_alignment_status', 'outcome_clo_plo_map',
+  'outcome_rubrics', 'outcome_rubric_groups', 'outcome_rubric_criteria', 'outcome_criterion_clo_map',
+  'outcome_catalog', 'outcome_program_docs', 'outcome_ilos', 'outcome_plo_ilo_map', 'outcome_map_proposals', 'programs', 'course_lineage'];
+// Signed out by the gateway, by 8 hours without use, or in another suite tab
+TS_DB.onSignedOut = () => { showToast('Signed out. Please sign in again.'); handleSignOut(); };
 
 // TaeSylla has two apps, like Telos. A student who signs in here (a bookmark, a shared course link)
-// goes on to the student app with the session and the same #course/... address.
-async function sendStudentToStudentApp(email) {
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/students?email=eq.${encodeURIComponent(email)}&select=id`,
-      { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${supabaseUser.access_token}` } });
-    const rows = r.ok ? await r.json() : [];
-    if (!rows.length) return false;
-  } catch (e) { return false; }
-  saveAuthSession(true);
+// goes on to the student app, signed in, with the same #course/... address.
+function sendStudentToStudentApp() {
   const here = location.href.split('#')[0].replace(/index\.html$/, '');
   location.replace(new URL('student/', here).href + location.hash);
-  return true;
 }
 
-// After sign-in, or after a refresh that restored the session: profile, top bar, data, Google.
-async function enterApp(email, restored) {
-    const authEmail = String((supabaseUser.user && supabaseUser.user.email) || email).trim().toLowerCase();
+// After sign-in, or after a reload that kept it: profile, top bar, data, Google Calendar.
+async function enterApp(me, restored) {
+    const authEmail = TS_DB.email;
+    if (!me.faculty && me.student) { sendStudentToStudentApp(); return; }
+    const profData = await sbGet('faculty_profiles', `email=eq.${encodeURIComponent(authEmail)}&select=name_en,email,program,is_chair,timezone`).catch(() => []);
 
-    const profRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/faculty_profiles?email=eq.${encodeURIComponent(authEmail)}&select=name_en,email,program,is_chair,must_change_password,timezone`,
-      { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${supabaseUser.access_token}` } }
-    );
-    const profData = await profRes.json();
-
-    if (Array.isArray(profData) && profData.length > 0) {
+    if (profData.length > 0) {
       PROFESSOR = {
         name: profData[0].name_en || authEmail.split('@')[0],
-        email: profData[0].email,
+        email: String(profData[0].email || authEmail).toLowerCase(),
         school: [].concat(profData[0].program || []).join(', '),
         isChair: profData[0].is_chair === true,
         timezone: profData[0].timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
-      // First login with no timezone saved yet — backfill from the browser
+      // First sign-in with no timezone saved yet — backfill from the browser
       // so Settings shows something sensible instead of blank.
-      if (!profData[0].timezone) {
-        fetch(`${SUPABASE_URL}/rest/v1/faculty_profiles?email=eq.${encodeURIComponent(authEmail)}`, {
-          method: 'PATCH',
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${supabaseUser.access_token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ timezone: PROFESSOR.timezone }),
-        }).catch(() => {});
-      }
+      if (!profData[0].timezone) sbPatch('faculty_profiles', `email=eq.${encodeURIComponent(authEmail)}`, { timezone: PROFESSOR.timezone }).catch(() => {});
     } else {
-      if (await sendStudentToStudentApp(authEmail)) return;
-      PROFESSOR = { name: supabaseUser.user?.user_metadata?.full_name || authEmail.split('@')[0], email: authEmail, school: '', isChair: false, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+      PROFESSOR = { name: me.name || TS_DB.displayName() || authEmail.split('@')[0], email: authEmail, school: '', isChair: !!me.chair, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
     }
 
     const initials = (PROFESSOR.name || '').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -3270,13 +3613,9 @@ async function enterApp(email, restored) {
     document.getElementById('tb-user-btn').style.display = 'flex';
     document.getElementById('login-wall').style.display = 'none';
 
-    const mustChange = Array.isArray(profData) && profData.length > 0 && profData[0].must_change_password === true;
-    if (mustChange) {
-      document.getElementById('pw-change-wall').style.display = 'flex';
-      document.getElementById('pw-new').focus();
-      return;
-    }
     await loadData();
+    TS_DB.warm(TS_WARM);
+    TS_DB.rpc('outcome_my_programs').catch(() => {});   // the Curriculum tab asks this first
     // gcalToken is intentionally never persisted (matches Telos), so every
     // fresh sign-in starts "disconnected" — rather than making the
     // professor open Settings and click Connect by hand each time, offer
@@ -3286,95 +3625,21 @@ async function enterApp(email, restored) {
     connectGoogleCalendar(restored);
 }
 
-async function handleWallLogin() {
-  const email = document.getElementById('wall-email').value.trim();
-  const password = document.getElementById('wall-password').value;
+async function handleGoogleSignIn() {
   const errEl = document.getElementById('wall-error');
-  const btn = document.getElementById('wall-submit');
-  if (loginLocked) return;
-
-  if (!email || !password) { errEl.textContent = 'Email and password are required.'; return; }
-  if (!email.endsWith('@taejae.ac.kr')) { errEl.textContent = 'Please use your @taejae.ac.kr institutional email.'; return; }
-  if (SUPABASE_URL === 'YOUR_SUPABASE_URL') { errEl.textContent = 'Supabase is not configured yet — see the setup banner.'; return; }
-
-  btn.textContent = 'Signing in…'; btn.disabled = true; errEl.textContent = '';
-
+  const btn = document.getElementById('wall-google');
+  btn.disabled = true; errEl.textContent = '';
   try {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error_description || data.msg || 'Login failed');
-    supabaseUser = data;
-    saveAuthSession();
+    const me = await TS_DB.signIn();
     freshSignIn = true;
-    await enterApp(email, false);
+    await enterApp(me, false);
   } catch (e) {
-    loginAttempts++;
-    if (loginAttempts >= 5) {
-      loginLocked = true;
-      errEl.textContent = 'Too many failed attempts. Please wait 30 seconds.';
-      btn.disabled = true;
-      setTimeout(() => { loginAttempts = 0; loginLocked = false; btn.disabled = false; btn.textContent = 'Sign in'; errEl.textContent = ''; }, 30000);
-    } else {
-      errEl.textContent = e.message;
-      btn.textContent = 'Sign in'; btn.disabled = false;
-    }
+    console.warn('TaeSylla: sign-in stopped -', e);
+    if (TS_DB.signedIn()) TS_DB.signOut();
+    document.getElementById('login-wall').style.display = 'flex';
+    errEl.textContent = e.message || '';
   }
-}
-
-function showChangePwModal() {
-  document.getElementById('pw-wall-title').textContent = 'Change password';
-  document.getElementById('pw-wall-desc').textContent = 'Enter your new password below.';
-  document.getElementById('pw-submit').textContent = 'Update password';
-  document.getElementById('pw-new').value = '';
-  document.getElementById('pw-confirm').value = '';
-  document.getElementById('pw-error').textContent = '';
-  document.getElementById('pw-change-wall').dataset.mode = 'change';
-  document.getElementById('pw-change-wall').style.display = 'flex';
-  document.getElementById('pw-new').focus();
-}
-
-async function handlePasswordChange() {
-  const pw1 = document.getElementById('pw-new').value;
-  const pw2 = document.getElementById('pw-confirm').value;
-  const errEl = document.getElementById('pw-error');
-  const btn = document.getElementById('pw-submit');
-  errEl.textContent = '';
-  if (pw1.length < 8) { errEl.textContent = 'Password must be at least 8 characters.'; return; }
-  if (pw1 !== pw2) { errEl.textContent = 'Passwords do not match.'; return; }
-  btn.textContent = 'Saving…'; btn.disabled = true;
-
-  try {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      method: 'PUT',
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${supabaseUser.access_token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: pw1 }),
-    });
-    if (!r.ok) { const err = await r.json(); throw new Error(err.msg || err.message || 'Password change failed'); }
-
-    const mode = document.getElementById('pw-change-wall').dataset.mode || 'first';
-    if (mode === 'first') {
-      const patchRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/faculty_profiles?email=eq.${encodeURIComponent(PROFESSOR.email)}`,
-        { method: 'PATCH', headers: sbHeaders(), body: JSON.stringify({ must_change_password: false }) }
-      );
-      if (!patchRes.ok) { const err = await patchRes.json().catch(() => ({})); throw new Error(`Profile update failed: ${err.message || patchRes.status}`); }
-    }
-
-    document.getElementById('pw-change-wall').style.display = 'none';
-    document.getElementById('pw-change-wall').dataset.mode = 'first';
-    document.getElementById('pw-submit').textContent = 'Set password & continue';
-    document.getElementById('pw-wall-title').textContent = 'Set your password';
-    showToast('Password saved');
-    if (!dataLoaded) await loadData();
-  } catch (e) {
-    errEl.textContent = e.message;
-    btn.textContent = 'Set password & continue';
-    btn.disabled = false;
-  }
+  btn.disabled = false;
 }
 
 function toggleUserMenu() { document.getElementById('tb-dropdown').classList.toggle('open'); }
@@ -3386,13 +3651,13 @@ document.addEventListener('click', (e) => {
 });
 
 function handleSignOut() {
-  supabaseUser = null; courses = []; dataLoaded = false; clearSession();
+  TS_DB.signOut(); courses = []; dataLoaded = false;
+  try { sessionStorage.removeItem(GCAL_SHARED_KEY); } catch (e) {}
   // The next person to sign in this tab may be allowed to see different rows.
   catalogCourses = []; catalogLoaded = false; catalogError = null;
   courseDetailCache = {}; periodsCache = {}; outcomeCache = {}; rubricCache = {};
   document.getElementById('tb-user-btn').style.display = 'none';
   document.getElementById('login-wall').style.display = 'flex';
-  document.getElementById('wall-password').value = '';
 }
 
 // ── SETTINGS PAGE (own page, not a popup — see #settings route in
@@ -3406,7 +3671,7 @@ function renderAbout() {
     <div class="settings-grid">
       <div class="settings-card">
         <div class="settings-card-hd"><div class="settings-card-title">What TaeSylla is</div></div>
-        <div class="about-body"><p>TaeSylla is where each Taejae course is designed. Faculty set a course&rsquo;s learning outcomes, assessment, rubrics, schedule and readings in one place and publish the syllabus that students read. Program chairs keep the curriculum map that ties courses to program outcomes.</p><p>The name comes from the Greek <i>σίλλυβος</i> (sillybos), the label tied to a scroll that told a reader what was inside. It is where the word <i>syllabus</i> comes from.</p><p>TaeSylla is one of the four apps of <a href="https://jkwahk02.github.io/Paideia/">Paideia</a>, the Taejae Learning Suite: Telos for purpose, TaeSylla for the course, Ergon for the work and Arete for excellence.</p><p class="by">Created by Jiyoung Kwahk, Ph.D. · © 2026 Jiyoung Kwahk. All rights reserved.</p></div>
+        <div class="about-body"><p>TaeSylla is where each Taejae course is designed. Faculty set a course&rsquo;s learning outcomes, assessment, rubrics, schedule and readings in one place and publish the syllabus that students read. Program chairs keep the curriculum map that ties courses to program outcomes.</p><p>The name comes from the Greek <i>σίλλυβος</i> (sillybos), the label tied to a scroll that told a reader what was inside. It is where the word <i>syllabus</i> comes from.</p><p>TaeSylla is one of the four apps of <a href="../">Paideia</a>, the Taejae Learning Suite: Telos for purpose, TaeSylla for the course, Ergon for the work and Arete for excellence.</p><p class="by">Created by Jiyoung Kwahk, Ph.D. · © 2026 Jiyoung Kwahk. All rights reserved.</p></div>
       </div>
       <div class="settings-card">
         <div class="settings-card-hd"><div class="settings-card-title">Guide</div></div>
@@ -4925,8 +5190,7 @@ function mapCourse(r) {
   if (catalogMissing) {
     console.warn(
       `[TaeSylla] No catalog match for course_base_id="${r.course_base_id}" (offering_id=${r.offering_id}). ` +
-      `Either that course_id doesn't exist in "courses", or RLS on "courses" is blocking the read for this user. ` +
-      `See the RLS section in supabase-courses-schema.sql.`
+      `Either that course_id doesn't exist in "courses", or the gateway's rules on "courses" hide it from this user.`
     );
   }
   // `courses.code` is just the department prefix (e.g. "DA"), not the full
@@ -4985,7 +5249,7 @@ function mapCourse(r) {
     courseBaseId: r.course_base_id || null,
     // Prefer a section-specific title stored on the offering (e.g. DA200-1 vs
     // DA200-2); fall back to the base course's catalog title.
-    title: ovT('title') || (catalogMissing ? '(catalog data unavailable — check RLS)' : '(untitled)'),
+    title: ovT('title') || (catalogMissing ? '(catalog data unavailable)' : '(untitled)'),
     credits: ovN('credits') ?? null,
     classification: ovT('classification') || '—',
     semester: r.semester_year || [r.semester, r.year].filter(Boolean).join(' '),
@@ -5042,7 +5306,6 @@ const OFFERING_SELECT =
   `learning_objectives,required_text,category,short_description,syllabus_link,new_curriculum)`;
 
 async function loadData() {
-  document.getElementById('setup-banner').style.display = 'none';
   try {
     const rows = await sbGet(
       TBL_OFFERINGS,
@@ -5715,7 +5978,7 @@ function renderFinder() {
   if (catalogError) {
     el.innerHTML = finderHeaderHtml() +
       `<div class="list-card"><div class="empty-row">Unable to load the catalog: ${esc(catalogError)}. ` +
-      `Faculty read access to all offerings (RLS) may be required.</div></div>`;
+      `Faculty read access to all offerings may be required.</div></div>`;
     return;
   }
   if (!catalogLoaded) {
@@ -5979,15 +6242,20 @@ function renderHistory() {
   el.innerHTML = `<div class="timeline-card">${rows}</div>`;
 }
 
-// Data loads after login — do not call loadData() here.
-// A refresh with a stored session (sessionStorage) enters the app directly; otherwise the sign-in wall stays.
+// Data loads after sign-in — do not call loadData() here.
+// A Google sign-in kept in this browser (any suite app) enters the app directly; otherwise the sign-in card stays.
 (async () => {
-  // a stored session: keep the wall out of sight while it is restored (no flash of the sign-in form)
-  try { if (newestSession()) document.getElementById('login-wall').style.display = 'none'; } catch (e) {}
-  if (await restoreSession()) {
-    try { await enterApp(supabaseUser.user?.email || '', true); }
-    catch (e) { console.warn('restore failed:', e); supabaseUser = null; clearSession(); document.getElementById('login-wall').style.display = 'flex'; }
-  } else document.getElementById('login-wall').style.display = 'flex';
+  // a kept sign-in: keep the card out of sight while it is restored (no flash of the sign-in card)
+  if (TS_DB.maybeSignedIn()) document.getElementById('login-wall').style.display = 'none';
+  try {
+    const me = await TS_DB.restore();
+    if (me) { await enterApp(me, true); return; }
+  } catch (e) {
+    console.warn('TaeSylla: sign-in not restored -', e);
+    TS_DB.signOut();
+    document.getElementById('wall-error').textContent = e.message || '';
+  }
+  document.getElementById('login-wall').style.display = 'flex';
 })();
 </script>
 </body>
