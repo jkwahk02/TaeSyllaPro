@@ -1234,7 +1234,7 @@ window.TS_DB = (function () {
           return fb.signOut(auth).then(function () { throw new Error('Please sign in with your @' + ALLOWED_DOMAIN + ' account (you used ' + email + ').'); });
         }
         touch(true);
-        return enter(r.user).catch(function (ex) { return fb.signOut(auth).then(function () { throw ex; }); });
+        return enter(r.user).catch(function (ex) { return db.dropAfter(ex).then(function () { throw ex; }); });
       }, function (ex) {
         if (ex && (ex.code === 'auth/popup-closed-by-user' || ex.code === 'auth/cancelled-popup-request')) throw new Error('');
         if (ex && ex.code === 'auth/popup-blocked') throw new Error('The browser blocked the Google sign-in window. Allow pop-ups for this site and try again.');
@@ -1242,9 +1242,16 @@ window.TS_DB = (function () {
       });
     },
     signOut: function () {
-      fbUser = null; db.me = null; db.email = ''; held = {}; rpcHeld = {};
+      db.dropLocal();
       return fb && auth ? fb.signOut(auth).catch(function () {}) : Promise.resolve();
     },
+    // what this page holds, without touching the Google sign-in
+    dropLocal: function () { fbUser = null; db.me = null; db.email = ''; held = {}; rpcHeld = {}; },
+    // A failure on the way in. The sign-in is kept in localStorage and shared with every open tab of the
+    // suite, so signing out is this page's to do only when the sign-in itself was refused (401) or this
+    // account was (403). A gateway that could not answer is its own trouble: on 2026-12-05 a blocked API
+    // key made it answer 401 to everything, and opening one app signed every other suite tab out.
+    dropAfter: function (e) { return e && (e.status === 401 || e.status === 403) ? db.signOut() : Promise.resolve(db.dropLocal()); },
     get: get,
     write: write,
     rpc: rpc,
@@ -6252,7 +6259,7 @@ function renderHistory() {
     if (me) { await enterApp(me, true); return; }
   } catch (e) {
     console.warn('TaeSylla: sign-in not restored -', e);
-    TS_DB.signOut();
+    await TS_DB.dropAfter(e);
     document.getElementById('wall-error').textContent = e.message || '';
   }
   document.getElementById('login-wall').style.display = 'flex';
