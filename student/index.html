@@ -1107,6 +1107,7 @@ body{font-family:Inter,'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-se
       <button type="button" id="wall-google" class="auth-google" onclick="handleGoogleSignIn()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>
       <p class="auth-hint">Use your @taejae.ac.kr account.</p>
       <div id="wall-error" class="auth-err" role="alert"></div>
+      <p class="auth-hint" id="wall-guest" hidden>Invited to an Ergon showroom? <a href="/ergon/">Open Ergon</a></p>
     </div>
   </div>
 </div>
@@ -1584,6 +1585,11 @@ window.TS_DB = (function () {
 
   // Signed in: who you are (gateway 'me') and the tables the page starts with, in one round trip
   function enter(user) {
+    // A Gmail guest invited to an Ergon showroom shares this site's sign-in but may use Ergon only. Say so
+    // and keep the sign-in: signing out here would sign the guest out of Ergon as well.
+    var em = String(user.email || '').toLowerCase();
+    db.guest = em.slice(-(ALLOWED_DOMAIN.length + 1)) === '@' + ALLOWED_DOMAIN ? '' : em;
+    if (db.guest) { db.dropLocal(); return Promise.reject(new Error(em + ' is a guest account. TaeSylla is for Taejae members: sign in with your @' + ALLOWED_DOMAIN + ' account.')); }
     fbUser = user; held = {}; rpcHeld = {};
     var me = read({ op: 'me' });
     (db.PREFETCH || []).forEach(function (t) { whole(t).catch(function () {}); });
@@ -1618,6 +1624,7 @@ window.TS_DB = (function () {
         var p = new fb.GoogleAuthProvider(); p.setCustomParameters({ hd: ALLOWED_DOMAIN, prompt: 'select_account' });
         return fb.signInWithPopup(auth, p);
       }).then(function (r) {
+        db.guest = '';
         var email = String(r.user.email || '').toLowerCase();
         if (email.slice(-(ALLOWED_DOMAIN.length + 1)) !== '@' + ALLOWED_DOMAIN) {
           return fb.signOut(auth).then(function () { throw new Error('Please sign in with your @' + ALLOWED_DOMAIN + ' account (you used ' + email + ').'); });
@@ -1637,10 +1644,12 @@ window.TS_DB = (function () {
     // what this page holds, without touching the Google sign-in
     dropLocal: function () { fbUser = null; db.me = null; db.email = ''; held = {}; rpcHeld = {}; },
     // A failure on the way in. The sign-in is kept in localStorage and shared with every open tab of the
-    // suite, so signing out is this page's to do only when the sign-in itself was refused (401) or this
-    // account was (403). A gateway that could not answer is its own trouble: on 2026-12-05 a blocked API
-    // key made it answer 401 to everything, and opening one app signed every other suite tab out.
-    dropAfter: function (e) { return e && (e.status === 401 || e.status === 403) ? db.signOut() : Promise.resolve(db.dropLocal()); },
+    // suite, so signing out is this page's to do only when the sign-in itself was refused (401). A 403 is
+    // this app saying no to a good sign-in (an Ergon guest, say): the other apps may still be open with it,
+    // so only this page lets go (2026-12-07). A gateway that could not answer is its own trouble: on
+    // 2026-12-05 a blocked API key made it answer 401 to everything, and opening one app signed every
+    // other suite tab out.
+    dropAfter: function (e) { return e && e.status === 401 ? db.signOut() : Promise.resolve(db.dropLocal()); },
     get: get,
     write: write,
     rpc: rpc,
@@ -2437,7 +2446,7 @@ async function enterApp(me, restored) {
       location.replace(new URL('../', location.href.split('#')[0]).href + location.hash);
       return;
     } else {
-      handleSignOut();
+      handleSignOut(true);
       document.getElementById('wall-error').textContent = `No student record for ${authEmail}.`;
       return;
     }
@@ -2470,9 +2479,10 @@ async function handleGoogleSignIn() {
     await enterApp(me, false);
   } catch (e) {
     console.warn('TaeSylla: sign-in stopped -', e);
-    if (TS_DB.signedIn()) TS_DB.signOut();
+    TS_DB.dropLocal();   // keep the Google sign-in: other suite apps may be open with it
     document.getElementById('login-wall').style.display = 'flex';
     errEl.textContent = e.message || '';
+    document.getElementById('wall-guest').hidden = !TS_DB.guest;
   }
   btn.disabled = false;
 }
@@ -2489,8 +2499,10 @@ function confirmSignOut() {
   if (pwAnyDirty() && !confirm('You have unsaved changes to your learning pathway. Sign out without saving them?')) return;
   handleSignOut();
 }
-function handleSignOut() {
-  TS_DB.signOut(); STUDENT = null; studentCourses = []; dataLoaded = false;
+// keepGoogle: let go of this page only; the Google sign-in stays for the other suite apps
+function handleSignOut(keepGoogle) {
+  if (keepGoogle === true) TS_DB.dropLocal(); else TS_DB.signOut();
+  STUDENT = null; studentCourses = []; dataLoaded = false;
   // The next person to sign in this tab must not see this one's courses or pathway.
   catalogCourses = []; catalogLoaded = false; catalogError = null;
   courseDetailCache = {}; periodsCache = {}; rubricCache = {};
@@ -4506,6 +4518,7 @@ function renderHistory() {
     console.warn('TaeSylla: sign-in not restored -', e);
     await TS_DB.dropAfter(e);
     document.getElementById('wall-error').textContent = e.message || '';
+    document.getElementById('wall-guest').hidden = !TS_DB.guest;
   }
   document.getElementById('login-wall').style.display = 'flex';
 })();
