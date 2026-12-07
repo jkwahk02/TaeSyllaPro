@@ -762,6 +762,13 @@ body{font-family:Inter,'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-se
 .auth-google:hover{border-color:var(--text);}
 .auth-hint{font-size:13px;color:var(--text2);}
 .auth-err{font-size:14px;}
+/* sign-in card: one look across the suite (12-07): title says Taejae, the way back to Paideia and the credit sit under the card */
+#login-wall{flex-direction:column;gap:16px;}
+.auth-card{background:#fff;}
+.auth-title{line-height:1.2;text-wrap:balance;}
+.auth-brand .kw{font-size:16px;letter-spacing:.03em;color:var(--text2);}
+.auth-brand .kw::before{content:'· ';}
+.wfoot{margin:0 16px;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}.wfoot a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
 /* ── a panel is a hairline ring: no shadow, no lift ── */
 .kpi-card,.course-card,.list-card,.timetable-card,.timeline-card,.cp-card,.cp-period-card,
@@ -896,17 +903,17 @@ body{font-family:Inter,'Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-se
 <div id="login-wall">
   <div class="auth-card">
     <div class="auth-hd">
-      <div class="auth-brand"><svg width="34" height="34" viewBox="0 0 76 76" aria-hidden="true" style="flex:none;display:block"><rect width="76" height="76" rx="18" fill="#2E7D5B"/><polyline points="22,20 22,54 56,54" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><line x1="22" y1="20" x2="56" y2="54" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/><g fill="#fff"><circle cx="22" cy="20" r="3.4"/><circle cx="22" cy="37" r="3"/><circle cx="22" cy="54" r="4.4"/><circle cx="39" cy="54" r="3"/><circle cx="56" cy="54" r="3.4"/></g></svg>TaeSylla Pro</div>
-      <div class="auth-title">Sign in</div>
-      <div class="auth-sub">Sign in with your Taejae Google account</div>
+      <div class="auth-brand"><svg width="34" height="34" viewBox="0 0 76 76" aria-hidden="true" style="flex:none;display:block"><rect width="76" height="76" rx="18" fill="#2E7D5B"/><polyline points="22,20 22,54 56,54" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><line x1="22" y1="20" x2="56" y2="54" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/><g fill="#fff"><circle cx="22" cy="20" r="3.4"/><circle cx="22" cy="37" r="3"/><circle cx="22" cy="54" r="4.4"/><circle cx="39" cy="54" r="3"/><circle cx="56" cy="54" r="3.4"/></g></svg>TaeSylla <span class="kw">Pro</span></div>
+      <div class="auth-title">Sign in with your Taejae account</div>
     </div>
     <div class="auth-body">
       <button type="button" id="wall-google" class="auth-google" onclick="handleGoogleSignIn()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>
-      <p class="auth-hint">Use your @taejae.ac.kr account.</p>
+      <p class="auth-hint">Use your @taejae.ac.kr Google account.</p>
       <div id="wall-error" class="auth-err" role="alert"></div>
       <p class="auth-hint" id="wall-guest" hidden>Invited to an Ergon showroom? <a href="/ergon/">Open Ergon</a></p>
     </div>
   </div>
+  <p class="wfoot"><a href="/">← Paideia</a><br>Created by Jiyoung Kwahk, Ph.D. · © 2026 Jiyoung Kwahk. All rights reserved.</p>
 </div>
 
 <div class="topbar">
