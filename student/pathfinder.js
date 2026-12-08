@@ -1,15 +1,16 @@
 // ── LEARNING PATHWAYS · PATHFINDER ──
 // The DA200 Pathfinder app (quiz-app/pathfinder, 2026-11-30) brought into the student app. Five steps:
 // either/or questions → the careers still in play → the capabilities the career relies on → the courses
-// that build them → the student's own course map (Year 2–4). Under them, two ways out: send it to the
-// student's own Telos plan, or share it with their advisor and program chair (a mail, from the gateway).
+// that build them → the student's own course map (Year 2–4). Under them, Send to my Telos plan: the map
+// is a list of candidates, and the student adds them to their degree plan in Telos, against their
+// graduation requirements. Their advisor sees the same pathway on the student's Telos page.
 //
 // Content (questions, careers, capabilities, courses, DA200 previews) is DS&AI's: pathfinder-content.js.
 // The program picker lists the four programs; the others say Coming soon until they have content.
 //
 // What is kept, all through the Paideia Gateway (no Supabase), for the program:
 //   student_pathways         one row: role_ids [career], saved_at, pathfinder {path, role, roleName, domain, at},
-//                            sent_at / sent (Telos reads it), shared_at / shared_to (taesylla_share_pathway)
+//                            sent_at / sent (Telos reads it)
 //   student_pathway_courses  a row per course on the map, with its planned_year
 // The DA200 app's own records (its Apps Script) are left as they are: nothing is read from or written to them.
 // Answers and the map save themselves, as in the DA200 app.
@@ -50,7 +51,7 @@ function pxFresh() {
     stored: new Map(),         // course code → { year, rowId }: the student_pathway_courses rows as kept
     planSt: '', planAt: null, planTimer: null, planBusy: null,
     row: null,                 // the student_pathways row, as kept
-    shareOpen: false, note: '', sharing: false, sending: false,
+    sending: false,
   };
 }
 function pxD() { return window.PF_CONTENT; }
@@ -559,61 +560,25 @@ async function pxSendTelos() {
   const w = window.open(`${TELOS_STUDENT}?pathway=review`, '_blank');
   if (!w) showToast('Sent. Open Telos and go to Requirements to add the courses to your plan.');
 }
-async function pxShare() {
-  if (PX.sharing) return;
-  const note = PX.note || '';
-  PX.sharing = true; pxRenderOut();
-  try {
-    await pxSettle();
-    const r = await TS_DB.write('POST', 'rpc/taesylla_share_pathway', { p_program_code: PX.code, p_note: note });
-    PX.row = Object.assign({}, PX.row, { shared_at: r.shared_at, shared_to: r.to });
-    PX.shareOpen = false; PX.note = '';
-    showToast(`Shared with ${r.to.length} ${r.to.length === 1 ? 'person' : 'people'}`);
-  } catch (e) {
-    showToast(e.status === 404 || /not a function|unknown/i.test(e.message || '')
-      ? 'Sharing is not switched on yet. Please try again later.'
-      : `Could not share it: ${e.message}`);
-  }
-  PX.sharing = false; pxRenderOut();
-}
 function pxRenderOut() {
   const el = px$('#px-out');
   if (!el) return;
   if (PX.saveOff) { el.innerHTML = ''; return; }
-  const row = PX.row || {}, n = PX.plan.size, has = !!PX.result || n > 0;
+  const row = PX.row || {}, n = PX.plan.size;
   const changed = (at) => at && ((PX.savedAt && PX.savedAt > at) || (PX.planAt && PX.planAt > at) || pxPlanDirty());
   const sentSt = row.sent_at
-    ? `<b>Sent</b> ${pxE(pxWhen(row.sent_at))}${changed(row.sent_at) ? ' · you have made changes since; send it again to update your plan' : ''}`
+    ? `<b>Sent</b> ${pxE(pxWhen(row.sent_at))}${changed(row.sent_at) ? ' · you have made changes since; send it again to update Telos' : ''}`
     : n ? 'Not sent yet.' : 'Add courses in Step 4 first.';
-  const to = Array.isArray(row.shared_to) ? row.shared_to : (typeof row.shared_to === 'string' ? (() => { try { return JSON.parse(row.shared_to); } catch (e) { return []; } })() : []);
-  const shareSt = row.shared_at
-    ? `<b>Shared</b> ${pxE(pxWhen(row.shared_at))}${to.length ? ` with ${pxE(to.join(', '))}` : ''}${changed(row.shared_at) ? ' · you have made changes since' : ''}`
-    : has ? 'Not shared yet.' : 'Answer the questions or add courses first.';
   el.innerHTML = `
     <div class="px-out-c">
       <span class="px-out-k">Telos</span>
       <span class="px-out-t">Send to my Telos plan</span>
-      <span class="px-out-p">Your career and course map go to your own Telos account, where you add the courses to your
-        degree plan or bring them to an advising meeting.</span>
+      <span class="px-out-p">The courses on your map are candidates, not your plan. In Telos you see which graduation
+        requirement each one would count toward, and you add the ones that fit to your degree plan. Your advisor
+        sees this pathway in Telos too, so you can bring it to an advising meeting.</span>
       <span class="px-out-st">${sentSt}</span>
       <span class="px-out-acts"><button class="px-btnp" id="px-send"${!n || PX.sending ? ' disabled' : ''}>${PX.sending ? 'Sending…' : 'Send to my Telos plan'}</button></span>
-    </div>
-    <div class="px-out-c">
-      <span class="px-out-k">Advisor and program chair</span>
-      <span class="px-out-t">Share with my advisor and program chair</span>
-      <span class="px-out-p">They get an email with your career and your course map, year by year, with your note
-        if you add one. Replies come straight to you.</span>
-      <span class="px-out-st">${shareSt}</span>
-      ${PX.shareOpen ? `<textarea class="px-note" id="px-note" maxlength="1000" placeholder="Add a note for them (optional)">${pxE(PX.note || '')}</textarea>
-        <span class="px-out-acts"><button class="px-btnp" id="px-share-go"${PX.sharing ? ' disabled' : ''}>${PX.sharing ? 'Sharing…' : 'Share now'}</button>
-          <button class="px-btn" id="px-share-x"${PX.sharing ? ' disabled' : ''}>Cancel</button></span>`
-        : `<span class="px-out-acts"><button class="px-btn" id="px-share"${!has ? ' disabled' : ''}>${row.shared_at ? 'Share again' : 'Share with my advisor and program chair'}</button></span>`}
     </div>`;
   const bind = (id, fn) => { const b = px$('#' + id); if (b) b.onclick = fn; };
   bind('px-send', pxSendTelos);
-  bind('px-share', () => { PX.shareOpen = true; pxRenderOut(); const t = px$('#px-note'); if (t) t.focus(); });
-  bind('px-share-x', () => { PX.shareOpen = false; pxRenderOut(); });
-  bind('px-share-go', pxShare);
-  const note = px$('#px-note');
-  if (note) note.oninput = () => { PX.note = note.value; };
 }

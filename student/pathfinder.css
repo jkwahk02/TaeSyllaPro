@@ -158,9 +158,8 @@ details.px-course.picked{border-color:var(--accent);box-shadow:inset 0 0 0 1px v
 .px-total .rule{flex-basis:100%;font-size:13px;color:var(--accent);opacity:.85;}
 .px-total .st{margin-left:auto;font-size:13px;color:var(--text2);}
 
-/* under the steps: to Telos, and to the advisor and chair */
-.px-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
-@media (max-width:860px){.px-out{grid-template-columns:minmax(0,1fr);}}
+/* under the steps: send to Telos */
+.px-out{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:720px;}
 .px-out-c{background:var(--surface);border:1px solid var(--border);padding:18px 20px;display:flex;flex-direction:column;gap:10px;}
 .px-out-k{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;}
 .px-out-t{font-size:17px;font-weight:500;}
@@ -168,8 +167,6 @@ details.px-course.picked{border-color:var(--accent);box-shadow:inset 0 0 0 1px v
 .px-out-st{font-size:13px;color:var(--text2);}
 .px-out-st b{color:var(--accent);font-weight:600;}
 .px-out-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:4px;}
-.px-note{width:100%;min-height:74px;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--border-em);border-radius:0;resize:vertical;}
-.px-note:focus{outline:2px solid var(--accent);outline-offset:-1px;}
 
 /* a program whose Pathfinder is not ready yet */
 .px-soon{background:var(--surface);border:1px solid var(--border);padding:56px 32px;text-align:center;}
