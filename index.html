@@ -4623,17 +4623,18 @@ function renderInterestCard(c) {
   if (data.off) return shell(`<div class="cp-empty">Not available yet.</div>`);
   if (data.error) return shell(`<div class="cp-empty">Couldn't load the list: ${esc(data.error)}<div class="cp-empty-hint"><button class="btn" onclick="interestReload(${Number(c.id)})">Retry</button></div></div>`);
   if (!data.length) return shell(`<div class="cp-empty">No student has put this course on their map for this year yet.</div>`, 0);
+  const real = data.filter(r => !r.test).length;
   const majors = r => [r.major1, r.major2].filter(Boolean).map(esc).join('<br>') || '<span class="muted">—</span>';
   const rows = data.map((r, i) => [
     String(i + 1),
-    `<span style="white-space:nowrap;">${esc(r.name_en || '—')}</span>`,
+    `<span style="white-space:nowrap;">${esc(r.name_en || '—')}</span>${r.test ? ' <span class="ci-tag" title="Your test account: shown here so you can try this list">Test</span>' : ''}`,
     `<span style="font-family:'DM Mono',monospace;white-space:nowrap;">${esc(r.student_id)}</span>`,
     majors(r),
     esc(r.cohort || '—'),
     `Year ${esc(String(r.planned_year))}`,
     r.career ? esc(r.career) : '<span class="muted">—</span>',
   ]);
-  return shell(cpTable(['#', 'Name', 'Student ID', 'Major', 'Cohort', 'Planned for', 'Career aim'], rows, ''), data.length);
+  return shell(cpTable(['#', 'Name', 'Student ID', 'Major', 'Cohort', 'Planned for', 'Career aim'], rows, ''), real);
 }
 
 // ══ Lesson Plans tab ══════════════════════════════════════════════════════
