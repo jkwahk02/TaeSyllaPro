@@ -13,7 +13,8 @@
 //                            sent_at / sent (Telos reads it)
 //   student_pathway_courses  a row per course on the map, with its planned_year
 // The DA200 app's own records (its Apps Script) are left as they are: nothing is read from or written to them.
-// Answers and the map save themselves, as in the DA200 app.
+// Answers and the map save themselves, as in the DA200 app. The map also feeds TaeSylla's Class Roster tab
+// (Considering this course, taesylla_offering_interest): the page tells the student so.
 //
 // Uses from index.html: sbGet, TS_DB, STUDENT, showToast, catalogCourses, loadFinderData, semesterSortKey,
 // goToCourse.
@@ -214,7 +215,7 @@ function renderPathways() {
       <div class="px-out" id="px-out"></div>
       <div class="px-foot">Recommendations, not official tracks.${PX.saveOff === 'preview'
         ? ' A preview of the student app: your answers and course map belong to the student who is signed in, so nothing is saved from here.'
-        : ' Your answers and your course map save themselves.'}</div>
+        : ' Your answers and your course map save themselves. Each course’s instructor and the program chairs see your name under that course, for the year you put it in, as a student considering it (not as registered).'}</div>
     </div>`;
   el.innerHTML = pxHeaderHtml() + pxPickerHtml() + body;
   px$('#px-prog').onchange = (e) => { PX.prog = e.target.value; renderPathways(); };
@@ -405,7 +406,7 @@ function pxRenderPlan() {
   const el = px$('#px-plan');
   if (!el) return;
   const D = pxD(), r = pxShown();
-  const head = `<div class="px-h"><h2><span class="px-lbl">Step 5</span>My Data and AI learning pathway</h2><span class="px-sub">Courses you add in Step 4 light up here</span></div>`;
+  const head = `<div class="px-h"><h2><span class="px-lbl">Step 5</span>My Data and AI learning pathway</h2><span class="px-sub">Courses you add in Step 4 light up here. Their instructors see that you are considering them.</span></div>`;
   // the pathway is the student's own plan: Start over clears the questions, not this map.
   if (!r && !PX.plan.size) { el.innerHTML = head + `<div class="px-wait">Your course map appears here once a career is chosen.</div>`; return; }
   const R = r ? D.roles[r] : null;

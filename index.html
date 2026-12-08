@@ -196,6 +196,11 @@ button,input{font-family:inherit;}
 .cp-table td{padding:14px;font-size:15px;color:var(--text);border-bottom:1px solid var(--border);vertical-align:top;}
 .cp-table tr:last-child td{border-bottom:none;}
 .cp-empty{padding:48px 20px;text-align:center;color:var(--text3);font-size:15px;}
+/* Class Roster tab: students considering the course (Pathfinder maps), kept apart from the roster */
+.ci-card{border-style:dashed;border-color:var(--text3);background:transparent;}
+.ci-card .cp-card-title{border-bottom-style:dashed;}
+.ci-intro{font-size:13px;color:var(--text3);line-height:1.55;margin-top:-12px;margin-bottom:18px;}
+.ci-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);border:1px dashed var(--text3);padding:1px 7px;margin-right:6px;}
 .cp-empty-hint{font-size:14px;color:var(--text3);margin-top:8px;}
 
 /* SPREADSHEET-STYLE EDITABLE GRID (Assessment/Communication/Schedule/Readings/Activities) */
@@ -1615,9 +1620,10 @@ const CP_TABS = [
   { key: 'readings', label: 'Readings' },
   { key: 'activities', label: 'Learning Activities' },
   { key: 'lessonplans', label: 'Lesson Plans' },
-  { key: 'roster', label: 'Class Roster', isNew: true, when: c => semesterSortKey(c.semester) <= CURRENT_KEY },
+  { key: 'roster', label: 'Class Roster', isNew: true },
 ];
-// The tabs this course shows: Class Roster only once the term has started (current or past).
+// The tabs this course shows. Class Roster is on every term: a future term shows only the students
+// considering the course (from their Pathfinder maps); the current term shows both; a past term the roster.
 function cpTabsFor(c) { return CP_TABS.filter(t => !t.when || (c && t.when(c))); }
 
 // ── Unsaved-changes guard ──
@@ -4554,6 +4560,10 @@ async function loadRoster(id) {
 }
 function rosterReload(id) { delete rosterCache[id]; renderCoursePage(); }
 function renderRosterTab(c) {
+  const key = semesterSortKey(c.semester);
+  return (key <= CURRENT_KEY ? renderRosterCard(c) : '') + (key >= CURRENT_KEY ? renderInterestCard(c) : '');
+}
+function renderRosterCard(c) {
   const owned = courses.some(x => String(x.id) === String(c.id));
   const isCurrent = semesterSortKey(c.semester) === CURRENT_KEY;
   const intro = `<div style="font-size:13px;color:var(--text3);line-height:1.55;margin-top:-12px;margin-bottom:18px;">${isCurrent ? 'Students enrolled' : 'Students who took this course'} in ${esc(c.semester)}${c.section ? `, section ${esc(String(c.section))}` : ''}.</div>`;
@@ -4576,6 +4586,54 @@ function renderRosterTab(c) {
     r.source === 'graded' ? 'Graded' : 'Registered',
   ]);
   return shell(cpTable(['#', 'Name', 'Student ID', 'Major', 'Cohort', 'Status'], rows, ''), data.length);
+}
+
+// ── Considering this course: students whose Pathfinder map (student app, Learning Pathways) puts it in the
+// year of study that falls in this offering's academic year — a 2025 entrant's Year 3 is 2027–28, so a
+// Fall 2027 or Spring 2028 offering. Interest, not registration: kept apart from the roster in look and words.
+// taesylla_offering_interest() RPC, the same access as the roster.
+let interestCache = {}; // { [offeringId]: 'loading' | rows[] | {error} | {denied} }
+async function loadInterest(id) {
+  interestCache[id] = 'loading';
+  try {
+    const rows = await sbWrite('POST', 'rpc/taesylla_offering_interest', '', { p_offering_id: Number(id) });
+    interestCache[id] = (rows || []).slice().sort((a, b) => String(a.name_en || '').localeCompare(String(b.name_en || '')) || String(a.student_id).localeCompare(String(b.student_id)));
+  } catch (e) {
+    const msg = e.message || String(e);
+    interestCache[id] = /not allowed to view this roster/i.test(msg) ? { denied: true }
+      : /could not find the function|404/i.test(msg) ? { off: true } : { error: msg };
+  }
+  if (String(currentCourseId) === String(id) && courseTab === 'roster') renderCoursePage();
+}
+function interestReload(id) { delete interestCache[id]; renderCoursePage(); }
+function renderInterestCard(c) {
+  const owned = courses.some(x => String(x.id) === String(c.id));
+  const [term, yr] = String(c.semester || '').split(' ');
+  const ay = term === 'Spring' ? Number(yr) - 1 : Number(yr);
+  const ayLabel = ay ? `${ay}–${String(ay + 1).slice(-2)}` : '';
+  const intro = `<div class="ci-intro"><span class="ci-tag">Interest · not registered</span>
+    Students who put this course on their Pathfinder course map for the year of study that falls in ${esc(ayLabel || c.semester)}.
+    They have not registered; plans change, so read this as possible demand.</div>`;
+  const shell = (inner, count) => `<div class="cp-card ci-card"><div class="cp-card-title">Considering this course${count != null ? ` <span style="font-weight:500;color:var(--text3);">· ${count} student${count === 1 ? '' : 's'}</span>` : ''}</div>${intro}${inner}</div>`;
+  if (!owned && !PROFESSOR.isChair) return shell(`<div class="cp-empty">${ROSTER_WHO}</div>`);
+  const data = interestCache[c.id];
+  if (!data) { loadInterest(c.id); return shell(`<div class="cp-empty">Loading…</div>`); }
+  if (data === 'loading') return shell(`<div class="cp-empty">Loading…</div>`);
+  if (data.denied) return shell(`<div class="cp-empty">${ROSTER_WHO}</div>`);
+  if (data.off) return shell(`<div class="cp-empty">Not available yet.</div>`);
+  if (data.error) return shell(`<div class="cp-empty">Couldn't load the list: ${esc(data.error)}<div class="cp-empty-hint"><button class="btn" onclick="interestReload(${Number(c.id)})">Retry</button></div></div>`);
+  if (!data.length) return shell(`<div class="cp-empty">No student has put this course on their map for this year yet.</div>`, 0);
+  const majors = r => [r.major1, r.major2].filter(Boolean).map(esc).join('<br>') || '<span class="muted">—</span>';
+  const rows = data.map((r, i) => [
+    String(i + 1),
+    `<span style="white-space:nowrap;">${esc(r.name_en || '—')}</span>`,
+    `<span style="font-family:'DM Mono',monospace;white-space:nowrap;">${esc(r.student_id)}</span>`,
+    majors(r),
+    esc(r.cohort || '—'),
+    `Year ${esc(String(r.planned_year))}`,
+    r.career ? esc(r.career) : '<span class="muted">—</span>',
+  ]);
+  return shell(cpTable(['#', 'Name', 'Student ID', 'Major', 'Cohort', 'Planned for', 'Career aim'], rows, ''), data.length);
 }
 
 // ══ Lesson Plans tab ══════════════════════════════════════════════════════
